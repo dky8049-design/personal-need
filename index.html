@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f5ef" />
+    <title>Sādhana — Daily practice</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <section class="auth-gate" id="authGate">
+      <div class="auth-card">
+        <div class="section-kicker">ISKCON · SĀDHANĀ · BHAKTI-YOGA</div>
+        <h1>Grow in bhakti,<br /><em>every day.</em></h1>
+        <p>A personal space to nurture your sādhana and remember Kṛṣṇa each day.</p>
+        <div id="authMethods">
+          <div class="google-signin" id="googleSignInButton"></div>
+          <div class="auth-divider"><span>or</span></div>
+          <button class="secondary-button" id="toggleEmailSignIn" type="button">Continue with email</button>
+          <form class="email-auth-form" id="emailAuthForm" hidden>
+            <label for="emailAddress">Email address</label>
+            <input id="emailAddress" type="email" autocomplete="email" maxlength="254" required />
+            <label for="emailPassword">Password</label>
+            <input id="emailPassword" type="password" autocomplete="current-password" minlength="8" maxlength="1024" required />
+            <label for="emailPasswordConfirm" id="confirmPasswordLabel" hidden>Confirm password</label>
+            <input id="emailPasswordConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="1024" hidden />
+            <button class="primary-button" id="emailAuthSubmit" type="submit">Sign in</button>
+            <button class="text-button" id="toggleEmailMode" type="button">Create an account</button>
+          </form>
+          <p class="auth-hint" id="authHint">Each Google account gets its own sādhana planner.</p>
+        </div>
+        <section class="verification-notice" id="emailVerificationNotice" aria-live="polite" hidden>
+          <span class="verification-icon" aria-hidden="true">✉</span>
+          <div class="verification-kicker">ONE SMALL STEP LEFT</div>
+          <h2>Check your inbox</h2>
+          <p>We sent a verification link to <strong id="verificationEmail"></strong>.</p>
+          <p class="verification-detail">Open the link within 30 minutes to activate your personal sādhana planner. If it is not there, check your spam folder.</p>
+          <button class="secondary-button" id="backToSignIn" type="button">Back to sign in</button>
+        </section>
+        <div class="auth-devotional-footer">
+          <img src="assets/srila-prabhupada.jpg" alt="Śrīla Prabhupāda" />
+          <span>
+            <strong>Rooted in Kṛṣṇa consciousness</strong>
+            <small>In the footsteps of Śrīla Prabhupāda</small>
+            <a class="auth-photo-credit" href="https://commons.wikimedia.org/wiki/File:AC_Bhaktivedanta_Swami_Prabhupada.jpg" target="_blank" rel="noopener noreferrer">Photo: via VaniMedia · CC BY-SA 4.0</a>
+          </span>
+        </div>
+        <p class="auth-message" id="authMessage" role="status"></p>
+      </div>
+      <div class="auth-art-credit">
+        <a href="https://commons.wikimedia.org/wiki/File:Radha-Paris-isvara.jpg" target="_blank" rel="noopener noreferrer">Śrī Śrī Radha-Paris-isvara</a>
+        <span>Karl Schimkowski · Public domain</span>
+      </div>
+    </section>
+
+    <div class="app-shell" id="appShell" hidden>
+      <aside class="sidebar">
+        <div class="account-profile" id="accountProfile" aria-label="Signed-in account">
+          <span class="profile-avatar">
+            <img id="profileAvatar" alt="" referrerpolicy="no-referrer" hidden />
+            <span id="profileInitials" aria-hidden="true">S</span>
+          </span>
+          <span class="profile-details">
+            <strong id="profileName"></strong>
+            <span id="profileEmail"></span>
+          </span>
+        </div>
+        <div class="side-label">KṚṢṆA CONSCIOUSNESS</div>
+        <nav class="side-nav" aria-label="Main navigation">
+          <a class="nav-link active" href="#today" data-view="daily"><span class="nav-icon">◷</span> Daily log <span class="nav-dot"></span></a>
+          <a class="nav-link" href="#analysis" data-view="analysis"><span class="nav-icon">▥</span> Analysis</a>
+        </nav>
+        <div class="sidebar-note">
+          <span class="note-flower">✳</span>
+          <p id="sidebarQuote">Chant Hare Kṛṣṇa.<br />Remember Kṛṣṇa.</p>
+          <span class="note-credit">CHANT · HEAR · SERVE</span>
+        </div>
+        <div class="sidebar-footer"><span class="status-dot"></span> <span id="syncStatus">Connecting…</span></div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb">MY PRACTICE <span>/</span> <span id="viewBreadcrumb">DAILY LOG</span></div>
+          <div class="topbar-actions"><div class="top-date" id="topDate"></div><button class="secondary-button account-password-button" id="managePassword" type="button" hidden>Set password</button><button class="edit-button" id="openEditor" type="button">✎ Edit</button><button class="edit-button logout-button" id="logoutButton" type="button">Sign out</button></div>
+        </header>
+
+        <div id="dailyView">
+        <section class="intro" id="today">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> BHAKTI-YOGA, ONE DAY AT A TIME</div>
+            <h1 id="dailyHeading">Chant. Hear. Serve.<br /><em>Grow in bhakti.</em></h1>
+            <p class="intro-copy" id="dailyCopy">A peaceful space to nurture Kṛṣṇa consciousness through daily sādhana.</p>
+          </div>
+          <div class="devotional-gallery">
+            <figure class="deity-photo-card">
+              <img src="assets/radha-paris-isvara.jpg" alt="Śrī Śrī Radha-Paris-isvara murtis in Noisy-le-Grand" />
+              <figcaption><a href="https://commons.wikimedia.org/wiki/File:Radha-Paris-isvara.jpg" target="_blank" rel="noopener noreferrer">Śrī Śrī Radha-Paris-isvara</a><span>Karl Schimkowski · Public domain</span></figcaption>
+            </figure>
+            <figure class="prabhupada-photo-card">
+              <img src="assets/srila-prabhupada.jpg" alt="A. C. Bhaktivedanta Swami Prabhupada in Paris, 1972" />
+              <figcaption><a href="https://commons.wikimedia.org/wiki/File:AC_Bhaktivedanta_Swami_Prabhupada.jpg" target="_blank" rel="noopener noreferrer">Śrīla Prabhupāda</a><span>Author unknown · via VaniMedia · cropped · CC BY-SA 4.0</span></figcaption>
+            </figure>
+            <a class="photo-license" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">Photo credits &amp; license</a>
+          </div>
+        </section>
+
+        <section class="day-panel" aria-label="Choose a day">
+          <div class="day-panel-label">
+            <span class="section-kicker">DAILY LOG</span>
+            <strong id="selectedDateLabel"></strong>
+          </div>
+          <div class="day-controls">
+            <button class="icon-button" id="previousWeek" aria-label="Previous week">←</button>
+            <div class="week-range" id="weekRange"></div>
+            <button class="icon-button" id="nextWeek" aria-label="Next week">→</button>
+          </div>
+          <div class="day-picker" id="dayPicker" aria-label="Select a day"></div>
+        </section>
+
+        <section class="score-row" aria-label="Selected day summary">
+          <div class="score-card">
+            <div class="score-label">DAY'S POINTS <span class="info-dot" title="Points are calculated from the goals and scoring on your card.">i</span></div>
+            <div class="score-value"><span id="dayScore">0</span><small> pts</small></div>
+            <div class="score-foot"><span class="score-spark">✳</span> <span id="dayProgressText">A fresh start is a good start.</span></div>
+          </div>
+          <div class="streak-card">
+            <div class="streak-icon">✺</div>
+            <div><div class="score-label">THIS WEEK</div><div class="streak-value"><span id="daysLogged">0</span><small> of 7 days logged</small></div><div class="streak-track"><span id="daysLoggedBar"></span></div></div>
+          </div>
+        </section>
+
+        <section class="practice-section">
+          <div class="section-heading">
+            <div><div class="section-kicker">YOUR COMMITMENTS</div><h2 id="practiceHeading">Daily practice</h2></div>
+            <span class="autosave"><span class="status-dot"></span> Saves automatically</span>
+          </div>
+          <div class="practice-list" id="practiceList"></div>
+          <div class="practice-foot"><span>✦</span> Progress is personal. Every honest effort counts.</div>
+        </section>
+        </div>
+
+        <section class="analysis-view" id="analysisView" hidden>
+          <div class="analysis-intro">
+            <div class="eyebrow"><span class="eyebrow-line"></span> A CLEARER VIEW OF YOUR BHAKTI</div>
+            <h1 id="analysisHeading">Notice your practice.<br /><em>Grow in bhakti.</em></h1>
+            <p class="intro-copy" id="analysisCopy">Explore your consistency, weekly commitments, and points across the periods that matter to you.</p>
+          </div>
+
+          <section class="analysis-controls" aria-label="Analysis filters">
+            <div class="analysis-control-row">
+              <div class="period-tabs" role="tablist" aria-label="Choose analysis period">
+                <button class="period-tab active" type="button" data-period="week" aria-selected="true">Week</button>
+                <button class="period-tab" type="button" data-period="month" aria-selected="false">Month</button>
+                <button class="period-tab" type="button" data-period="year" aria-selected="false">Year</button>
+                <button class="period-tab" type="button" data-period="custom" aria-selected="false">Custom</button>
+              </div>
+              <div class="period-navigation" id="periodNavigation">
+                <button class="icon-button" id="previousPeriod" aria-label="Previous period">←</button>
+                <strong id="periodLabel"></strong>
+                <button class="icon-button" id="nextPeriod" aria-label="Next period">→</button>
+              </div>
+            </div>
+            <div class="custom-period" id="customPeriod" hidden>
+              <label>From <input type="date" id="analysisStart" /></label>
+              <label>To <input type="date" id="analysisEnd" /></label>
+              <span id="periodError" role="status"></span>
+            </div>
+          </section>
+
+          <section class="analysis-stats" aria-label="Period summary">
+            <article class="analysis-stat points-stat">
+              <span class="stat-label">POINTS EARNED</span>
+              <strong id="analysisPoints">0 <small>/ 1,000</small></strong>
+              <div class="stat-progress"><span id="analysisPointsBar"></span></div>
+              <small id="analysisPointsNote">0% of available points</small>
+            </article>
+            <article class="analysis-stat">
+              <span class="stat-label">DAYS LOGGED</span>
+              <strong id="analysisDays">0 / 7</strong>
+              <small id="analysisDaysNote">No entries yet</small>
+            </article>
+            <article class="analysis-stat">
+              <span class="stat-label">GOALS MET</span>
+              <strong id="analysisGoals">0 / 0</strong>
+              <small id="analysisGoalsNote">Daily habits and weekly targets</small>
+            </article>
+            <article class="analysis-stat">
+              <span class="stat-label">STRONGEST DAY</span>
+              <strong id="analysisBestDay">—</strong>
+              <small id="analysisBestDayNote">Log practice to find your high point</small>
+            </article>
+          </section>
+
+          <div class="weekly-grid analysis-grid">
+            <article class="chart-card">
+              <div class="chart-heading"><div><h3 id="chartTitle">Practice rhythm</h3><p id="chartDescription">Daily points in this period</p></div><span class="chart-legend"><i></i> Points</span></div>
+              <div class="bar-chart analysis-chart" id="analysisChart" aria-label="Practice points chart"></div>
+            </article>
+            <article class="insight-card">
+              <div class="insight-top"><span class="insight-icon">✧</span><span class="section-kicker">YOUR PRACTICE INSIGHT</span></div>
+              <h3 id="insightTitle">Your practice story starts here.</h3>
+              <p id="insightText">Log a little each day to see patterns and gentle suggestions for your next period.</p>
+              <div class="insight-divider"></div>
+              <div class="insight-comparison"><span id="comparisonLabel">Compared with the previous period</span><strong id="comparisonValue">—</strong></div>
+              <div class="insight-divider"></div>
+              <div class="submit-row">
+                <div><strong>Weekly card submitted</strong><small id="submissionWeek">By Tuesday end of day · +44 pts</small></div>
+                <label class="switch"><input type="checkbox" id="analysisSubmitted"><span class="switch-slider"></span><span class="sr-only">Mark this week's card submitted on time</span></label>
+              </div>
+            </article>
+          </div>
+          <section class="goal-trends" aria-labelledby="goalTrendsTitle">
+            <div class="goal-trends-heading">
+              <div class="section-kicker">WEEKLY GOALS, VISUALIZED</div>
+              <h2 id="goalTrendsTitle">Class, reading & śravaṇam</h2>
+              <p id="goalTrendsCopy">Each chart shows progress toward your weekly targets for the selected period.</p>
+            </div>
+            <div class="goal-charts" id="goalCharts"></div>
+          </section>
+          <div class="category-card">
+            <div class="category-title"><div><div class="section-kicker">A MORE USEFUL BREAKDOWN</div><h3>Practice by commitment</h3></div><span class="category-note" id="analysisBreakdownNote">Points, goal hit-rate, and target progress</span></div>
+            <div class="analysis-breakdown" id="analysisBreakdown"></div>
+          </div>
+          <p class="analysis-note">Weekly goals use only the dates inside the selected range. Week, month, and year views compare with the previous matching calendar period; custom ranges compare with the preceding range of the same length.</p>
+        </section>
+
+        <footer class="page-footer"><span>Hare Kṛṣṇa</span><span id="footerMessage">Made for a mindful day <i>✳</i></span></footer>
+      </main>
+    </div>
+
+    <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="editorTitle">
+      <div class="settings-panel">
+        <header class="settings-header">
+          <div><div class="section-kicker">MAKE THIS SPACE YOURS</div><h2 id="editorTitle">Tracker editor</h2></div>
+          <button class="icon-button" id="closeEditor" type="button" aria-label="Close editor">×</button>
+        </header>
+        <div class="editor-tabs" role="tablist" aria-label="Editor sections">
+          <button class="editor-tab active" type="button" data-editor-tab="site">Page & look</button>
+          <button class="editor-tab" type="button" data-editor-tab="fields">Fields & scoring</button>
+          <button class="editor-tab" type="button" data-editor-tab="backup">Backup</button>
+        </div>
+        <section class="editor-section" id="siteEditor">
+          <p class="editor-help">Change the words and color used around your tracker. Your saved entries are kept.</p>
+          <div class="editor-form-grid">
+            <label>Brand name<input data-setting="brandName" type="text" maxlength="60" /></label>
+            <label>Daily section title<input data-setting="practiceHeading" type="text" maxlength="80" /></label>
+            <label class="editor-span">Daily headline (use | for a new line)<input data-setting="dailyHeading" type="text" maxlength="120" /></label>
+            <label class="editor-span">Daily description<textarea data-setting="dailyCopy" rows="2" maxlength="240"></textarea></label>
+            <label class="editor-span">Analysis headline (use | for a new line)<input data-setting="analysisHeading" type="text" maxlength="120" /></label>
+            <label class="editor-span">Analysis description<textarea data-setting="analysisCopy" rows="2" maxlength="240"></textarea></label>
+            <label class="editor-span">Sidebar note (use | for a new line)<input data-setting="sidebarQuote" type="text" maxlength="120" /></label>
+            <label>Goal chart heading<input data-setting="goalTrendsHeading" type="text" maxlength="80" /></label>
+            <label>Goal chart description<input data-setting="goalTrendsCopy" type="text" maxlength="180" /></label>
+            <label>Footer message<input data-setting="footerMessage" type="text" maxlength="80" /></label>
+            <label>Weekly submission points<input data-setting="submissionPoints" type="number" min="0" max="10000" step="1" /></label>
+            <label>Accent color<input data-setting="accentColor" type="color" /></label>
+            <label>Theme<select data-setting="theme"><option value="temple">Temple &amp; bhakti</option><option value="black">Black &amp; gold</option><option value="sadhu">Sādhu / earth</option></select></label>
+            <label>Activity spacing<select data-setting="density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+            <label>Goal charts per row<select data-setting="chartColumns"><option value="auto">Automatic</option><option value="one">One</option><option value="two">Two</option></select></label>
+          </div>
+        </section>
+        <section class="editor-section" id="fieldsEditor" hidden>
+          <div class="editor-section-heading"><p class="editor-help">Add, rename, reorder, or remove fields. Each field controls its own input, cadence, target, unit, and points.</p><button class="primary-button" id="addField" type="button">＋ Add field</button></div>
+          <div class="activity-editor-list" id="activityEditorList"></div>
+        </section>
+        <section class="editor-section" id="backupEditor" hidden>
+          <p class="editor-help">Download a copy of your settings and entries, or restore a previous backup. Restoring replaces the current data.</p>
+          <div class="backup-actions"><button class="primary-button" id="exportBackup" type="button">Download backup</button><label class="upload-button">Restore backup<input id="importBackup" type="file" accept="application/json,.json" /></label></div>
+          <p class="editor-message" id="editorMessage" role="status"></p>
+        </section>
+        <footer class="settings-footer"><span id="saveStatus" role="status">Connecting…</span><button class="primary-button" id="doneEditing" type="button">Done</button></footer>
+      </div>
+    </dialog>
+
+    <dialog class="settings-dialog account-dialog" id="accountDialog" aria-labelledby="accountDialogTitle">
+      <form class="settings-panel" id="accountPasswordForm">
+        <header class="settings-header">
+          <div><div class="section-kicker">ACCOUNT SECURITY</div><h2 id="accountDialogTitle">Set a password</h2></div>
+          <button class="icon-button" id="closeAccountDialog" type="button" aria-label="Close">×</button>
+        </header>
+        <section class="editor-section account-form-section">
+          <p class="editor-help">You can keep signing in with Google and also use your email and password. They must be the same email address.</p>
+          <label>Current password (only needed to change an existing password)<input id="currentPassword" type="password" autocomplete="current-password" maxlength="1024" /></label>
+          <label>New password<input id="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="1024" required /></label>
+          <label>Confirm new password<input id="newPasswordConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="1024" required /></label>
+          <p class="editor-message" id="accountPasswordMessage" role="status"></p>
+        </section>
+        <footer class="settings-footer"><span id="accountEmailLabel"></span><button class="primary-button" id="saveAccountPassword" type="submit">Save password</button></footer>
+      </form>
+    </dialog>
+  </body>
+</html>
